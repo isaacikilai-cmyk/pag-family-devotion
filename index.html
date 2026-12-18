@@ -54,6 +54,7 @@ table.rt select{width:100%;font-size:12px;padding:4px 0;border:0;background:tran
 footer{text-align:center;background:var(--navy);color:#fff;padding:12px;margin-top:6px;font-style:italic;border-top:4px solid var(--gold)}footer b{display:block;color:#FFD966;font-style:normal}footer small{display:block;font-style:normal;font-size:11px;color:#cfe0f2;margin-top:6px}
 .view{display:none}.view.on{display:block}
 #printarea{display:none}
+@media print{#toast{display:none!important}}
 @media print{
  body{background:#fff}header,main,footer{display:none!important}#printarea{display:block}
  @page{size:A4;margin:9mm}
@@ -73,12 +74,14 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:12px;margin-t
  <div id="welcome" class="card" style="display:none"><h3>Welcome</h3><p class="hint">Set up your family first. Add the names of everyone at home, and the app will share out who reads, sings, leads the Lord's Prayer and prays each day. Everything you enter stays on this phone.</p>
   <button class="big fill" data-go="setup">Set up my family</button><button class="big" id="load1">Load a family setup file</button></div>
  <div class="nav"><button id="prev" aria-label="Previous day">&#8249;</button><div class="date"><b id="dt"></b><span id="mt"></span></div><button id="next" aria-label="Next day">&#8250;</button></div>
+ <div id="when" class="prog" style="display:none;font-weight:bold;color:var(--navy);font-size:15px"></div>
  <img id="ph" class="photo" alt="Family photo" style="display:none">
  <div id="bday" class="bday" style="display:none"></div><div id="note" class="note" style="display:none"></div>
  <div class="card"><div class="label">Today's reading</div><div class="ref" id="ref"></div><div class="theme" id="theme"></div><div class="txt" id="txt"></div><div class="src">World English Bible</div><a id="open" class="open" target="_blank" rel="noopener">Open in NIV (needs internet)</a></div>
  <div class="card"><div class="label">Lessons for today</div><ul class="les" id="les"></ul></div>
  <div class="card" id="rolecard"><div class="label">Who leads today</div><div class="roles" id="roles"></div></div>
  <div class="card"><div class="label">Memory verse this week</div><div class="mv" id="mv"></div><div class="txt s" id="mvtxt"></div><div class="q" id="q"></div></div>
+ <div class="card"><div class="label">Family prayer needs</div><div id="prday"></div><button class="sm" data-go="prayer" style="margin-top:8px">Add or tick prayer needs</button></div>
  <div class="card"><details><summary>How we do our devotion</summary><ol><li>Read the Bible verses.</li><li>Say one or two lessons from the reading.</li><li>Sing a song or two.</li><li>Say the Lord's Prayer together.</li><li>One person prays.</li></ol><p style="margin:6px 0 0">When a young child prays, accept the prayer, thank the child and finish. Do not pray again after the child. Families with older children can talk about the question for longer.</p></details></div>
  <button class="big" id="done"></button><div class="prog" id="prog"></div>
  <div class="row"><button id="today">Today</button><button data-go="month">Month</button><button data-go="prayer">Prayer list</button><button data-go="setup">My family</button></div>
@@ -87,15 +90,18 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:12px;margin-t
 <section id="v-prayer" class="view"><h2>Family prayer list</h2><div class="card"><p class="hint">Write what your family is praying for. Tick a request when God has answered it.</p><div style="display:flex;gap:6px"><input type="text" id="prin" placeholder="We are praying for..." style="flex:1"><button class="sm" id="pradd">Add</button></div><div id="prlist"></div></div><div class="row"><button data-go="day">Back</button></div></section>
 <section id="v-setup" class="view"><h2>My family</h2>
  <div class="card"><h3>Family name</h3><p class="hint">Write it as it should appear at the top, for example: The Okello or Mr Opio's.</p><input type="text" id="fam" style="width:100%" placeholder="The Okello"></div>
+ <div class="card"><h3>Devotion time</h3><p class="hint">Choose the time your family meets. You can also describe it, for example: After supper.</p><div class="mrow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="time" id="dtime" style="font-size:18px;padding:8px;border:1px solid #9fb3cc;border-radius:8px;font-family:inherit"><input type="text" id="dnote" placeholder="After supper" style="flex:1;min-width:140px"></div><button class="big" id="remind" style="margin-top:10px">Set a daily reminder on this phone</button><p class="hint">This saves a small calendar file. Open it and your phone's calendar will remind you every day, 10 minutes before.</p></div>
  <div class="card"><h3>People at home</h3><div id="mems"></div><button class="sm" id="addm">+ Add a person</button></div>
  <div class="card"><h3>Who leads each day</h3><p class="hint">Tap the button to share the parts out fairly. You can then change any name.</p><button class="big fill" id="auto">Share out the parts</button><div class="scroll"><table class="rt" id="rt"></table></div></div>
  <div class="card"><h3>Photo for each month</h3><p class="hint">Tap a month to choose a photo from this phone. Photos stay on this phone only.</p><div class="tiles" id="tiles"></div></div>
+ <div class="card"><h3>A photo for every day</h3><p class="hint">Add as many photos as you like, even 365. The app shows a different one each day. They stay on this phone only. A birthday photo is still shown on a birthday.</p><button class="big" id="albadd">Add photos to the album</button><div class="prog" id="albinfo"></div><button class="sm x" id="albclr" style="display:none">Remove all album photos</button><input id="albfile" type="file" accept="image/*" multiple style="display:none"></div>
  <div class="card"><h3>Share and print</h3><button class="big" id="send">Send our setup to another phone</button><button class="big" id="load2">Load a family setup file</button><button class="big" id="print">Print our calendar</button><p class="hint">To print, choose "Save as PDF" or your printer when the print screen opens.</p></div>
  <div class="msg" id="msg"></div><button class="big fill" data-go="day">Done</button>
  <input id="file" type="file" accept=".json,application/json,*/*" style="display:none"><input id="img" type="file" accept="image/*" style="display:none">
 </section>
 </main>
 <footer>No weapon forged against you will prevail.<b>Isaiah 54:17</b><small>Pentecostal Assemblies of God. Scripture text: World English Bible (public domain).</small></footer>
+<div id="toast" style="display:none;position:fixed;left:12px;right:12px;bottom:18px;background:#111;color:#fff;padding:14px;border-radius:12px;text-align:center;font-size:16px;z-index:9"></div>
 <div id="printarea"></div>
 <script src="data.js"></script>
 <script>
@@ -103,13 +109,20 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAACmCAIAAABr4JUvAA
 const A=window.DEVO,Y=A.year,DN=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],MN=["January","February","March","April","May","June","July","August","September","October","November","December"],RL=["Read Bible verse","Sing a song","Lord's Prayer","Pray"];
 const $=id=>document.getElementById(id),START=Date.UTC(Y,0,1),DAY=864e5,N=A.days.length,esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let S={fam:'',mem:[],roles:null,pr:[],done:{},nid:1};
+let S={fam:'',mem:[],roles:null,pr:[],done:{},nid:1,dt:'',dn:'',alb:[],aid:1};
+// album photos live in the phone's larger store (IndexedDB)
+const idb={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((ok,no)=>{try{const r=indexedDB.open('pagdevo',1);r.onupgradeneeded=()=>r.result.createObjectStore('alb');r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>no(r.error)}catch(e){no(e)}})},
+ tx(m){return this.open().then(d=>d.transaction('alb',m).objectStore('alb'))},
+ put(k,v){return this.tx('readwrite').then(o=>new Promise((ok,no)=>{const r=o.put(v,k);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)}))},
+ get(k){return this.tx('readonly').then(o=>new Promise((ok,no)=>{const r=o.get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ clear(){return this.tx('readwrite').then(o=>new Promise(ok=>{const r=o.clear();r.onsuccess=r.onerror=()=>ok()}))}};
 try{const j=JSON.parse(ls.get('pagdevo')||'null');if(j)S=Object.assign(S,j)}catch(e){}
 // bring over data from the first version of the app
 try{if(!ls.get('pagdevo')){const o=JSON.parse(ls.get('ikilai2027')||'null');if(o)S.done=o;const p=JSON.parse(ls.get('ikilai2027photos')||'null');if(p)p.forEach((d,i)=>ls.set('pd_m'+i,d))}}catch(e){}
 const save=()=>ls.set('pagdevo',JSON.stringify(S));
 const niv=r=>'https://www.biblegateway.com/passage/?search='+encodeURIComponent(r)+'&version=NIV';
 const vt=r=>(A.text[r]||[]).map(v=>'<sup>'+v[0]+'</sup> '+esc(v[1])).join(' ');
+const t12=t=>{if(!t)return'';let [h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
 const mname=id=>{const m=S.mem.find(x=>x.id===id);return m?m.name:''};
 function realToday(){const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-START)/DAY)}
 function todayIdx(){const i=realToday();return i<0?0:i>=N?N-1:i}
@@ -118,12 +131,15 @@ const dinfo=i=>{const dt=new Date(START+i*DAY);return{dt,w:(dt.getUTCDay()+6)%7,
 const bdays=(m,d)=>S.mem.filter(x=>x.bd===(m+1)+'-'+d&&x.name);
 function head(){$('logo').src=LOGO;$('h1a').textContent=(S.fam||'PAG').toUpperCase();$('h1b').textContent='FAMILY DEVOTION '+Y;$('sub').textContent=A.title}
 function render(){head();const {dt,w,m,d}=dinfo(cur),[ref,wi,note]=A.days[cur],wk=A.weeks[wi];
- $('welcome').style.display=S.mem.length?'none':'block';
+ $('welcome').style.display=(S.mem.length||S.fam)?'none':'block';
+ const wh=[t12(S.dt),S.dn].filter(Boolean).join(', ');$('when').style.display=wh?'block':'none';$('when').textContent='Our devotion time: '+wh;
+ const open=S.pr.filter(p=>!p.a);$('prday').innerHTML=open.length?'<ul class="les" style="font-size:17px">'+open.slice(0,5).map(p=>'<li>'+esc(p.t)+'</li>').join('')+'</ul>'+(open.length>5?'<p class="hint">and '+(open.length-5)+' more</p>':''):'<p class="hint" style="margin:0">Nothing written yet. Add what your family is praying for.</p>';
  $('dt').textContent=DN[w]+' '+d+' '+MN[m];$('mt').textContent=cur===realToday()?'TODAY':Y;
  $('ref').textContent=ref;$('txt').innerHTML=vt(ref);$('open').href=niv(ref);$('theme').textContent=MN[m]+' theme: '+A.themes[m];
  const bd=bdays(m,d);$('bday').style.display=bd.length?'block':'none';$('bday').textContent=bd.map(x=>'\uD83C\uDF82 Happy birthday, '+x.name+'!').join(' ');
  $('note').style.display=note?'block':'none';$('note').textContent=note;
- let p=null;if(bd.length)p=ls.get('pd_b'+bd[0].id);if(!p)p=ls.get('pd_m'+m);if(p){$('ph').src=p;$('ph').style.display='block'}else $('ph').style.display='none';
+ let p=null;if(bd.length)p=ls.get('pd_b'+bd[0].id);const showp=x=>{if(x){$('ph').src=x;$('ph').style.display='block'}else $('ph').style.display='none'};
+ if(!p&&S.alb&&S.alb.length){const want=cur;showp(ls.get('pd_m'+m));idb.get(S.alb[cur%S.alb.length]).then(b=>{if(b&&want===cur)showp(b)}).catch(()=>{})}else showp(p||ls.get('pd_m'+m));
  const L=A.lessons[ref]||(w===6?"Say the memory verse together.|Let each child try to say it alone.":"");$('les').innerHTML=L.split('|').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('');
  if(S.roles&&S.mem.length){$('rolecard').style.display='block';$('roles').innerHTML=RL.map((r,i)=>'<div class="role"><small>'+r+'</small><b>'+esc(mname(S.roles[i][w])||'-')+'</b></div>').join('')}else $('rolecard').style.display='none';
  $('mv').textContent=wk[0];$('mvtxt').innerHTML=vt(wk[0]);$('q').textContent=wk[1];
@@ -148,12 +164,18 @@ function autoRoles(){const mem=S.mem.filter(x=>x.name);if(!mem.length)return;con
  for(let d=0;d<7;d++){const used=new Set();for(const r of [0,3,1,2]){let el=mem.filter(x=>(r===1||r===2)||!x.lim);if(!el.length)el=mem;let free=el.filter(x=>!used.has(x.id));if(!free.length)free=el;
    free=free.map((x,k)=>({x,k:(mem.indexOf(x)-d*3-r+70)%mem.length}));free.sort((a,b)=>cnt[a.x.id][r]-cnt[b.x.id][r]||tot[a.x.id]-tot[b.x.id]||a.k-b.k);const c=free[0].x;R[r][d]=c.id;used.add(c.id);cnt[c.id][r]++;tot[c.id]++}}
  S.roles=R;save()}
-function setup(){$('fam').value=S.fam;
+function setup(){const na=(S.alb||[]).length;$('albinfo').textContent=na?na+' photo'+(na>1?'s':'')+' in the album.':'No album photos yet.';$('albclr').style.display=na?'inline-block':'none';$('fam').value=S.fam;$('dtime').value=S.dt||'';$('dnote').value=S.dn||'';
  $('mems').innerHTML=S.mem.map((x,i)=>{const [bm,bdd]=(x.bd||'-').split('-');const has=!!ls.get('pd_b'+x.id);
   return '<div class="mem"><input type="text" data-n="'+i+'" value="'+esc(x.name)+'" placeholder="Name, for example Daddy"><div class="mrow">Birthday: <select data-bd="'+i+'"><option value="">day</option>'+Array.from({length:31},(_,k)=>'<option'+(+bdd===k+1?' selected':'')+'>'+(k+1)+'</option>').join('')+'</select><select data-bm="'+i+'"><option value="">month</option>'+MN.map((n,k)=>'<option value="'+(k+1)+'"'+(+bm===k+1?' selected':'')+'>'+n+'</option>').join('')+'</select></div><label><input type="checkbox" data-l="'+i+'"'+(x.lim?' checked':'')+'> Young child: sings and leads the Lord\'s Prayer only</label><div class="mrow"><button class="sm" data-bp="'+i+'">'+(has?'Change birthday photo':'Add birthday photo')+'</button>'+(has?'<button class="sm x" data-bx="'+i+'">Remove photo</button>':'')+'<button class="sm x" data-rm="'+i+'">Remove person</button></div></div>'}).join('');
  const opts=id=>'<option value="">-</option>'+S.mem.filter(x=>x.name).map(x=>'<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+esc(x.name)+'</option>').join('');
  $('rt').innerHTML=S.roles?'<tr><th></th>'+DN.map(d=>'<th>'+d.slice(0,3)+'</th>').join('')+'</tr>'+RL.map((r,i)=>'<tr><td>'+r+'</td>'+DN.map((_,d)=>'<td><select data-r="'+i+'" data-d="'+d+'">'+opts(S.roles[i][d])+'</select></td>').join('')+'</tr>').join(''):'';
  $('tiles').innerHTML=MN.map((n,i)=>{const p=ls.get('pd_m'+i);return '<button class="tile" data-t="'+i+'"'+(p?' style="background-image:url('+p+')"':'')+'><span>'+n.slice(0,3)+(p?' (change)':'')+'</span></button>'}).join('')}
+$('dtime').onchange=e=>{S.dt=e.target.value;save()};$('dnote').oninput=e=>{S.dn=e.target.value.trim();save()};
+$('remind').onclick=async()=>{if(!S.dt){say('Choose the devotion time first.');return}const n=new Date(),p=x=>String(x).padStart(2,'0'),d=n.getFullYear()+p(n.getMonth()+1)+p(n.getDate()),t=S.dt.replace(':','')+'00';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PAG Family Devotion//EN','BEGIN:VEVENT','UID:pag-family-devotion-'+d+t+'@devotion','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+t,'DURATION:PT30M','RRULE:FREQ=DAILY','SUMMARY:Family devotion','DESCRIPTION:Time for our family devotion.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Family devotion in 10 minutes','TRIGGER:-PT10M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const blob=new Blob([ics],{type:'text/calendar'}),name='family-devotion-reminder.ics';
+ try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Family devotion reminder'});say('Choose your Calendar app to add the daily reminder.');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say('Reminder file saved. Open it from Downloads to add it to your calendar.')};
 $('fam').oninput=e=>{S.fam=e.target.value.trim();save();head()};
 $('addm').onclick=()=>{S.mem.push({id:S.nid++,name:'',bd:'',lim:false});save();setup();const a=document.querySelectorAll('[data-n]');a[a.length-1].focus()};
 $('mems').addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-n')){S.mem[+t.getAttribute('data-n')].name=t.value.trim();save()}});
@@ -171,17 +193,21 @@ $('rt').addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-r
 $('tiles').onclick=e=>{const b=e.target.closest('[data-t]');if(b){target='pd_m'+b.getAttribute('data-t');$('img').click()}};
 $('img').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!target)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   say(ls.set(target,c.toDataURL('image/jpeg',0.72))?'Photo saved on this phone.':'This phone has no room to save more photos.');setup()};im.onerror=()=>say('That photo could not be opened.');im.src=u};
-function say(t){$('msg').textContent=t}
+function shrink(f,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+$('albadd').onclick=()=>$('albfile').click();
+$('albfile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let ok=0,bad=0;for(const f of fs){say('Adding photo '+(ok+bad+1)+' of '+fs.length+'...');try{const d=await shrink(f,700,0.68),k='a'+(S.aid++);await idb.put(k,d);S.alb.push(k);ok++}catch(x){bad++}}save();setup();say(ok+' photo'+(ok===1?'':'s')+' added to the album.'+(bad?' '+bad+' could not be added.':''))};
+$('albclr').onclick=async()=>{await idb.clear();S.alb=[];save();setup();say('Album photos removed from this phone.')};
+function say(t){$('msg').textContent=t;const b=$('toast');b.textContent=t;b.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>b.style.display='none',6000)}
 // ---- share between phones
-function pack(){const photos={};for(let i=0;i<12;i++){const p=ls.get('pd_m'+i);if(p)photos['pd_m'+i]=p}S.mem.forEach(x=>{const p=ls.get('pd_b'+x.id);if(p)photos['pd_b'+x.id]=p});return JSON.stringify({pagFamilySetup:1,S:{fam:S.fam,mem:S.mem,roles:S.roles,pr:S.pr,nid:S.nid},photos})}
+function pack(){const photos={};for(let i=0;i<12;i++){const p=ls.get('pd_m'+i);if(p)photos['pd_m'+i]=p}S.mem.forEach(x=>{const p=ls.get('pd_b'+x.id);if(p)photos['pd_b'+x.id]=p});return JSON.stringify({pagFamilySetup:1,S:{fam:S.fam,mem:S.mem,roles:S.roles,pr:S.pr,nid:S.nid,dt:S.dt,dn:S.dn},photos})}
 $('send').onclick=async()=>{const blob=new Blob([pack()],{type:'application/json'}),name='family-devotion-setup.json';
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Family devotion setup'});say('Setup file sent.');return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say('Setup file saved in Downloads. Send it by WhatsApp.')};
 $('load1').onclick=$('load2').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);
-  if(j.pagFamilySetup&&j.S){const done=S.done;S=Object.assign({fam:'',mem:[],roles:null,pr:[],nid:1},j.S);S.done=done;save();Object.keys(j.photos||{}).forEach(k=>{if(/^pd_[mb]\d+$/.test(k))ls.set(k,j.photos[k])});say('Family setup loaded.')}
-  else if(Array.isArray(j.ikilaiPhotos2027)){j.ikilaiPhotos2027.forEach((d,i)=>ls.set('pd_m'+i,d));say('Photos loaded.')}else throw 0;
-  head();if($('v-setup').classList.contains('on'))setup();else render()}catch(x){say('That is not a family setup file.');alertBox('That is not a family setup file.')}};r.readAsText(f)};
+  if(j.pagFamilySetup&&j.S){const done=S.done;const alb=S.alb,aid=S.aid;S=Object.assign({fam:'',mem:[],roles:null,pr:[],nid:1,dt:'',dn:''},j.S);S.done=done;S.alb=alb;S.aid=aid;save();Object.keys(j.photos||{}).forEach(k=>{if(/^pd_[mb]\d+$/.test(k))ls.set(k,j.photos[k])});say('Family setup loaded for '+(S.fam||'your family')+'.')}
+  else if(Array.isArray(j.ikilaiPhotos2027)){j.ikilaiPhotos2027.forEach((d,i)=>ls.set('pd_m'+i,d));say('That file holds photos only. For names and the rota, load the file called "Ikilai family setup 2027".')}else throw 0;
+  head();if($('v-setup').classList.contains('on'))setup();else render()}catch(x){say('That is not a family setup file. Choose the file whose name ends in .json.')}};r.onerror=()=>say('This phone could not open that file.');r.readAsText(f)};
 function alertBox(t){$('welcome').insertAdjacentHTML('beforeend','<p class="msg" style="color:#C0001A">'+t+'</p>')}
 // ---- printable calendar
 $('print').onclick=()=>{let h='';const fam=esc((S.fam||'PAG').toUpperCase());
